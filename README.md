@@ -34,7 +34,7 @@ The first request can take up to a minute, because the free-tier backend sleeps 
 
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Flow, React Router, Motion
 - **Backend:** Node.js, Express, Prisma 7, Groq (AI generation)
-- **Database:** PostgreSQL (Supabase)
+- **Database:** PostgreSQL (Neon)
 - **Hosting:** Vercel (frontend), Render (API)
 
 ## How it works
@@ -88,6 +88,8 @@ DATABASE_URL=your_postgres_connection_string
 GROQ_API_KEY=your_groq_api_key
 ```
 
+Any PostgreSQL database works. On Neon, use the pooled connection string (its host contains `-pooler`) for `DATABASE_URL`, and run migrations with the direct one, as described below.
+
 `GROQ_API_KEY` is only needed for the AI box. A free key is available at console.groq.com, and everything else works without it.
 
 Then run:
@@ -95,6 +97,12 @@ Then run:
 ```bash
 npx prisma migrate deploy
 npm run dev
+```
+
+Prisma migrations need a direct connection, not a pooled one. On Neon, give the direct string for that one command only. An environment variable that is already set takes priority over `server/.env`:
+
+```bash
+DATABASE_URL="your_direct_connection_string" npx prisma migrate deploy
 ```
 
 The frontend runs on `http://localhost:5173` and the API on `http://localhost:5000`. To point the frontend at a different API, set `VITE_API_URL`.
